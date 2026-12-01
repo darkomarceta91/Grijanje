@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cijena grijanja</title>
+<style>
+:root{--bg:#e8eef0;--surface:#fff;--ink:#12262b;--muted:#5b6f75;--line:#c9d6da;--accent:#0f6e6e;--accent-ink:#fff;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1d;--surface:#17262a;--ink:#e6f0f2;--muted:#8fa6ad;--line:#2a3f45;--accent:#5fc4c0;--accent-ink:#0b1a1c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1d;--surface:#17262a;--ink:#e6f0f2;--muted:#8fa6ad;--line:#2a3f45;--accent:#5fc4c0;--accent-ink:#0b1a1c;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:20px 18px 28px;box-sizing:border-box}
+h1{font-size:1.35rem;font-weight:700;margin:6px 0 18px;letter-spacing:-.01em}
+.result{background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:22px 20px 20px;margin-bottom:18px}
+.result .label{font-size:.95rem;opacity:.85}
+.result .value{font-size:3.4rem;font-weight:800;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;word-break:break-all}
+.result .unit{font-size:1.1rem;font-weight:600}
+.result .day{margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--accent-ink) 30%,transparent);font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
+.field{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.field label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:2px}
+.row{display:flex;align-items:baseline;gap:8px}
+input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums;padding:4px 0;outline:none}
+input::placeholder{color:var(--muted);opacity:.5}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.suffix{font-size:1rem;color:var(--muted);font-weight:600;white-space:nowrap}
+button{margin-top:4px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-size:.9rem}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.formula{margin-top:16px;font-size:.85rem;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cijena grijanja</h1>
+
+  <section class="result" aria-live="polite">
+    <div class="label">Potrošnja po satu</div>
+    <div class="value" id="hour">0,00</div>
+    <div class="unit">KM / h</div>
+    <div class="day"><span>Za 24 sata</span><strong id="day">0,00 KM</strong></div>
+  </section>
+
+  <div class="field">
+    <label for="power">Snaga s kalorimetra</label>
+    <div class="row"><input id="power" type="text" inputmode="decimal" autocomplete="off" placeholder="0" autofocus><span class="suffix">kW</span></div>
+  </div>
+
+  <div class="field">
+    <label for="price">Cijena 1 MWh</label>
+    <div class="row"><input id="price" type="text" inputmode="decimal" autocomplete="off" value="155"><span class="suffix">KM</span></div>
+  </div>
+
+  <button id="reset" type="button">Vrati cijenu na 155 KM</button>
+
+  <p class="formula">Račun: snaga × cijena 1 MWh ÷ 1000</p>
+</main>
+
+<script>
+(function(){
+  var DEFAULT_PRICE="155";
+  var power=document.getElementById("power"),price=document.getElementById("price");
+  var hour=document.getElementById("hour"),day=document.getElementById("day");
+  function num(s){var n=parseFloat(String(s).replace(",","."));return isFinite(n)?n:0}
+  function fmt(n){return n.toLocaleString("bs-BA",{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function calc(){
+    var h=num(power.value)*num(price.value)/1000;
+    hour.textContent=fmt(h);
+    day.textContent=fmt(h*24)+" KM";
+  }
+  try{var saved=localStorage.getItem("cijena_mwh");if(saved)price.value=saved}catch(e){}
+  power.addEventListener("input",calc);
+  price.addEventListener("input",function(){
+    try{localStorage.setItem("cijena_mwh",price.value)}catch(e){}
+    calc();
+  });
+  document.getElementById("reset").addEventListener("click",function(){
+    price.value=DEFAULT_PRICE;
+    try{localStorage.setItem("cijena_mwh",DEFAULT_PRICE)}catch(e){}
+    calc();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

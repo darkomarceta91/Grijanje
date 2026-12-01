@@ -1,0 +1,14 @@
+KAKO DOBITI APK (Grijanje)
+
+1. Napravi besplatan nalog na github.com (ako ga nemas).
+2. Klikni "+" gore desno > "New repository". Ime: grijanje. Ostavi Public. Klikni "Create repository".
+3. Na stranici novog repozitorija klikni "uploading an existing file".
+4. Raspakuj ovaj ZIP na racunaru i prevuci SVE iz foldera grijanje-apk u prozor
+   (ukljucujuci folder .github - ako ga ne vidis, ukljuci prikaz skrivenih fajlova).
+   Klikni "Commit changes".
+5. Otvori karticu "Actions". Build krece sam i traje oko 5-8 minuta.
+   Kad dobije zelenu kvacicu, otvori ga i dole u "Artifacts" preuzmi "Grijanje-apk".
+6. Raspakuj preuzeti ZIP, dobijes app-debug.apk. Prebaci ga na telefon (ili preuzmi direktno na telefonu).
+7. Na Samsungu otvori APK i dozvoli "Instalacija iz nepoznatih izvora" kad pita. Instaliraj.
+
+Cijena 1 MWh (155 KM) se mijenja u samoj aplikaciji i pamti se.
